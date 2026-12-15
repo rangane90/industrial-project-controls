@@ -79,6 +79,8 @@ def solve(activities, links, start_id, finish_id, *, data_date=0, status=None, c
                 if s.finish is not None:
                     if not s.start <= s.finish <= data_date or s.earned != 1 or s.remaining:
                         raise ValueError(f'{a}: conflicting completed status')
+                    if (item.duration == 0) != (s.start == s.finish):
+                        raise ValueError(f'{a}: actual dates conflict with milestone duration')
                     known[a] = (s.start, s.finish)
                 else:
                     if item.duration == 0 or s.earned == 1 or s.remaining == 0:

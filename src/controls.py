@@ -99,11 +99,11 @@ def run(data, output, *, freeze=False):
     if status_day not in snapshots:
         raise ValueError('no status snapshot at requested cutoff')
     tx = indexed(load('cost_transactions'), lambda r: r['transaction_id'])
+    transactions = []
     for r in tx.values():
         if r['activity_id'] not in items:
             raise ValueError('unknown cost activity')
-        date.fromisoformat(r['posting_date'])
-        euro(r['actual_eur'])
+        transactions.append((r['activity_id'], date.fromisoformat(r['posting_date']), euro(r['actual_eur'])))
     # Status is start-of-day for work; postings dated the cutoff are included in AC.
     # Such postings can be accrued invoices for work performed previously.
     def by_activity(day):
@@ -113,9 +113,10 @@ def run(data, output, *, freeze=False):
         for r in plan:
             if r['period_date'] < period:
                 pv[r['activity_id']] += euro(r['planned_eur'])
-        for r in tx.values():
-            if r['posting_date'] <= period:
-                ac[r['activity_id']] += euro(r['actual_eur'])
+        cutoff = date.fromisoformat(period)
+        for activity_id, posting_date, actual_eur in transactions:
+            if posting_date <= cutoff:
+                ac[activity_id] += actual_eur
         return {a: (pv[a], int(round(Decimal(str(recorded[a].earned)) * items[a].budget))
                     if a in recorded else 0, ac[a]) for a in items}
     for day, mapping in snapshots.items():

@@ -106,3 +106,27 @@ def test_refuse_mutated_approved_plan(tmp_path):
         f.write('NOW,2027-01-04,2027-01-04,2027-01-04,2027-01-04,0\n')
     with pytest.raises(ValueError, match='differs from approved baseline'):
         run(copied, tmp_path / 'out')
+
+
+def test_compact_iso_posting_is_included_on_cutoff(tmp_path):
+    fixtures = tmp_path / 'fixtures'
+    shutil.copytree(DATA, fixtures)
+    ledger = fixtures / 'cost_transactions.csv'
+    text = ledger.read_text()
+    rows = [row.replace('2027-01-15', '20270115') if row.startswith('TX-07,') else row
+            for row in text.splitlines()]
+    assert '\n'.join(rows) != text.rstrip('\n')
+    ledger.write_text('\n'.join(rows) + '\n')
+    result = run(fixtures, tmp_path / 'output')
+    assert result['evm']['ac_eur'] == 26000
+    assert result['evm']['cv_eur'] == -2375
+
+
+@pytest.mark.parametrize('status', [
+    {'START': Status(0, 2, 1, 0)},
+    {'START': Status(0, 0, 1, 0), 'A': Status(2, 2, 1, 0)},
+])
+def test_completed_milestones_and_tasks_use_consistent_elapsed_days(status):
+    activities, links = cpm(dict(START=0, A=5, B=3, C=4, FINISH=0))
+    with pytest.raises(ValueError, match='milestone duration'):
+        solve(activities, links, 'START', 'FINISH', data_date=5, status=status)
