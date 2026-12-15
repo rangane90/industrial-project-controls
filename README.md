@@ -2,6 +2,8 @@
 
 [Open the live dashboard](https://rangane90.github.io/rangane90/project-controls/) · [See the full portfolio](https://github.com/rangane90)
 
+> **New public-data companion:** [Earned value on a published road project](https://rangane90.github.io/rangane90/project-controls/real-data/) · [Method and reproduction](real_data/README-case.md). The original PO‑017 demo below remains fictional. The public case uses a separate dataset.
+
 **Decision:** A supplier moves a critical component delivery by two weeks. Can the project hold its commissioning date, and what is the least-cost recovery that still respects the installation dependencies?
 
 ![Project summary: baseline 8 February, current finish 11 February, resequence for €1,800 to recover three workdays](reports/overview.png)
